@@ -60,9 +60,9 @@
 
       {#each pageRange(pagination.total_pages, page) as p (p)}
         {#if p === page}
-          <span class="page-link page-link-current" aria-current="page"
-            >{p}</span
-          >
+          <span class="page-link page-link-current" aria-current="page">
+            {p}
+          </span>
         {:else}
           <a href={hrefFor(p)} class="page-link">{p}</a>
         {/if}
