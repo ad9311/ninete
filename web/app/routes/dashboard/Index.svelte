@@ -70,9 +70,9 @@
         <span class="text-sm text-muted">
           {#if summary.month_change_sign}
             {summary.month_change_sign}{summary.month_change_pct}% vs last month
-            (<span class="amount"
-              >{formatCurrency(summary.last_month_total)}</span
-            >)
+            (<span class="amount">
+              {formatCurrency(summary.last_month_total)}
+            </span>)
           {:else}
             No data for last month
           {/if}

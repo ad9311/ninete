@@ -13,6 +13,9 @@ formatters:
     gofumpt:
       extra:
         group-params: true
+  exclusions:
+    paths:
+      - node_modules
 
 linters:
   enable:
@@ -55,6 +58,11 @@ linters:
         - name: package-comments
           disabled: true
   exclusions:
+    # Some npm packages ship Go sources (stylelint pulls in flatted, which has
+    # a golang/ port), and ./... walks into node_modules, so they would be
+    # linted as part of this module.
+    paths:
+      - node_modules
     rules:
       - linters: [gosec]
         path: 'internal/repo/token.go'

@@ -198,15 +198,16 @@
                         {formatCurrency(row.total)}
                       </span>
                       <span class="text-sm text-muted">
-                        <span class="amount">{formatCurrency(row.budget)}</span
-                        >/mo
+                        <span class="amount">
+                          {formatCurrency(row.budget)}
+                        </span>/mo
                       </span>
                     </summary>
                     <p class="mt-2 text-sm text-muted">
                       {row.months_over} of {row.month_count} months over · avg
-                      <span class="amount"
-                        >{formatCurrency(row.avg_per_month)}</span
-                      >
+                      <span class="amount">
+                        {formatCurrency(row.avg_per_month)}
+                      </span>
                     </p>
                     <ul class="mt-2">
                       {#each row.months as month (month.month)}

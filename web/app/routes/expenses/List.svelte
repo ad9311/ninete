@@ -489,12 +489,12 @@
         </fieldset>
       </div>
       <label class="{searchFieldClass} {dateFieldClass}">
-        <span class="sr-only"
-          >{singleDay ? "Created day" : "Created from date"}</span
-        >
-        <span class="text-sm" aria-hidden="true"
-          >{singleDay ? "On" : "From"}</span
-        >
+        <span class="sr-only">
+          {singleDay ? "Created day" : "Created from date"}
+        </span>
+        <span class="text-sm" aria-hidden="true">
+          {singleDay ? "On" : "From"}
+        </span>
         <!-- A date input's value is already YYYY-MM-DD, which is exactly what
           the URL carries and what localDayStart/localDayEnd parse, so the
           browser's own picker and validation replace the pattern and length
@@ -586,8 +586,10 @@
           <td>
             <a
               href={`${BASE_PATH}/expenses/${row.id}`}
-              onclick={(event) => openDetails(event, row)}>{row.description}</a
+              onclick={(event) => openDetails(event, row)}
             >
+              {row.description}
+            </a>
           </td>
           <td class="amount font-semibold text-fg">
             {formatCurrency(row.amount)}
@@ -612,9 +614,9 @@
       <tr>
         <th colspan="6">
           Total expenses
-          <span class="amount font-semibold text-fg"
-            >{formatCurrency(totalAmount)}</span
-          >
+          <span class="amount font-semibold text-fg">
+            {formatCurrency(totalAmount)}
+          </span>
         </th>
       </tr>
     </tfoot>

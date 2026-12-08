@@ -169,9 +169,9 @@
         <tr>
           <td>{row.category_name}</td>
           <td>
-            <a href={`${BASE_PATH}/recurrent-expenses/${row.id}`}
-              >{row.description}</a
-            >
+            <a href={`${BASE_PATH}/recurrent-expenses/${row.id}`}>
+              {row.description}
+            </a>
           </td>
           <td class="amount font-semibold text-fg">
             {formatCurrency(row.amount)}
@@ -202,9 +202,9 @@
       <tr>
         <th colspan="6">
           Total {archived ? "archived " : ""}recurrent expenses
-          <span class="amount font-semibold text-fg"
-            >{formatCurrency(totalAmount)}</span
-          >
+          <span class="amount font-semibold text-fg">
+            {formatCurrency(totalAmount)}
+          </span>
         </th>
       </tr>
     </tfoot>
