@@ -24,7 +24,7 @@ VERSION_LDFLAGS   := -X $(INTERNAL_PATH)/prog.Version=$(VERSION) \
                      -X $(INTERNAL_PATH)/prog.BuildTime=$(BUILD_TIME)
 
 # ========= Phony =========
-.PHONY: help dev build build-final deps lint lint-fix lint-sh build-static version snapshot build-mcp test-mcp lint-mcp contract
+.PHONY: help dev build build-final deps lint lint-fix lint-sh build-static version snapshot build-mcp test-mcp lint-mcp contract audit
 
 # ========= App / Dev =========
 build: ## Build the application binary
@@ -189,6 +189,20 @@ lint-sh: ## Run shellcheck over the deployment scripts
 	fi; \
 	echo "Running shellcheck..."; \
 	shellcheck $(SHELL_FILES)
+
+# ========= Security =========
+# The same checks as .github/workflows/security.yml. The govulncheck version is
+# pinned there too; keep the two in step. `go run` fetches it on first use, so
+# nothing needs installing.
+GOVULNCHECK_VERSION := v1.10.0
+
+audit: ## Check Go (both modules) and JS dependencies for known vulnerabilities
+	@echo "Running govulncheck..."
+	go run golang.org/x/vuln/cmd/govulncheck@$(GOVULNCHECK_VERSION) ./...
+	@echo "Running govulncheck (mcp)..."
+	cd mcp && go run golang.org/x/vuln/cmd/govulncheck@$(GOVULNCHECK_VERSION) ./...
+	@echo "Running bun audit..."
+	bun audit
 
 # ========= Version =========
 version: ## Print the version this checkout would build
