@@ -1,6 +1,6 @@
 module github.com/ad9311/ninete
 
-go 1.27.0
+go 1.27.4
 
 require (
 	github.com/alexedwards/scs/sqlite3store v0.0.0-20261119174900-ed2e92329119

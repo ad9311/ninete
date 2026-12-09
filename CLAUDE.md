@@ -258,6 +258,13 @@ An expense carries an optional `note` (trimmed, at most 255 characters counted a
   Adding a token-reachable route fails `TestAPIContractCoversTokenRoutes` until it is in
   `apiContract` (`internal/handlers/api_contract_internal_test.go`). `docs/mcp.md`, "Keeping the API
   contract", has why.
+- **Dependencies are scanned in CI** by `.github/workflows/security.yml` (govulncheck for both Go
+  modules, `bun audit` over the whole tree, dev dependencies included, because the host runs the
+  build tooling on every deploy), on every PR and weekly. `make audit` runs the same checks locally.
+  A `bun audit` finding is usually transitive and clears with `rm bun.lock && bun install`.
+- **Every GitHub Action is pinned to a commit SHA** with its version in a trailing comment
+  (`uses: actions/checkout@<sha> # v5.1.0`). Dependabot (`.github/dependabot.yml`) bumps both
+  together; a new `uses:` line must follow the same form, never a bare tag.
 - `make test` is the Go suite only. Anything touching `web/app/` also needs `make test-js`,
   which runs the frontend suite in both configured time zones — see `web/app/README.md`.
 - Do not create ad-hoc/dynamic errors inline. Define reusable errors in the nearest `errs.go` file to where they are used.

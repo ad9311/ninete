@@ -14,7 +14,7 @@ In practice it runs single-user. Data stays user-scoped for correctness, but the
 
 ## Prerequisites
 
-- **Go** 1.27.0 or higher
+- **Go** 1.27.4 or higher
 - **Bun** (for installing JS deps and building static assets)
 - **golangci-lint** (for linting)
 - **shellcheck** (for linting the deploy scripts under `scripts/`) — `make lint-sh`
@@ -134,6 +134,7 @@ The development build:
 - `make lint-fix` — Run all formatters and linters with automatic fixes
 - `make lint-sh` — Run shellcheck over `scripts/*.sh` alone
 - `make build-mcp` / `make test-mcp` / `make lint-mcp` — Build, test or lint the local MCP server (`mcp/`, see `docs/mcp.md`)
+- `make audit` — Check Go (both modules) and JS dependencies for known vulnerabilities, as the `security` CI workflow does
 - `make contract` — Regenerate `contract/api.json` after changing the JSON of a token-reachable `/api` route
 - `make task name=<task>` — Run a task (see below)
 - `make clean` — Remove compiled binaries

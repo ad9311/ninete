@@ -1,0 +1,46 @@
+version: 2
+
+# Weekly, with minor and patch updates grouped into one PR per ecosystem, so a
+# routine week is a handful of PRs rather than one per package. Majors are left
+# ungrouped on purpose: each one is its own PR, the way batch 2 of the December
+# 2026 dependency update was done by hand.
+#
+# Security updates are a separate Dependabot feature (enabled in the
+# repository's Settings → Code security) and are not delayed by this schedule.
+updates:
+  - package-ecosystem: "gomod"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      go-minor-patch:
+        update-types: ["minor", "patch"]
+
+  # mcp/ is a separate module with its own go.mod.
+  - package-ecosystem: "gomod"
+    directory: "/mcp"
+    schedule:
+      interval: "weekly"
+    groups:
+      mcp-minor-patch:
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "bun"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      js-minor-patch:
+        update-types: ["minor", "patch"]
+
+  # The workflows pin every action to a commit SHA with the version in a
+  # trailing comment. Dependabot updates both together, which is what keeps
+  # SHA pinning from going stale.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      actions:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
