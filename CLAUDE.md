@@ -265,6 +265,10 @@ An expense carries an optional `note` (trimmed, at most 255 characters counted a
 - **Every GitHub Action is pinned to a commit SHA** with its version in a trailing comment
   (`uses: actions/checkout@<sha> # v5.1.0`). Dependabot (`.github/dependabot.yml`) bumps both
   together; a new `uses:` line must follow the same form, never a bare tag.
+- **Dependabot raises only grouped minor and patch updates, monthly.** Majors are ignored in
+  `.github/dependabot.yml` and upgraded by hand, one per PR; `tailwindcss` is ignored entirely
+  because it must match the Tailwind embedded in `bun-plugin-tailwind`. A major that never
+  reaches you through Dependabot is expected, not a gap.
 - `make test` is the Go suite only. Anything touching `web/app/` also needs `make test-js`,
   which runs the frontend suite in both configured time zones — see `web/app/README.md`.
 - Do not create ad-hoc/dynamic errors inline. Define reusable errors in the nearest `errs.go` file to where they are used.

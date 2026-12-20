@@ -1,17 +1,28 @@
 version: 2
 
-# Weekly, with minor and patch updates grouped into one PR per ecosystem, so a
-# routine week is a handful of PRs rather than one per package. Majors are left
-# ungrouped on purpose: each one is its own PR, the way batch 2 of the December
-# 2026 dependency update was done by hand.
+# Deliberately quiet: this is a one-person project, and every PR here is one
+# the owner has to triage.
 #
-# Security updates are a separate Dependabot feature (enabled in the
-# repository's Settings → Code security) and are not delayed by this schedule.
+# - Monthly, with minor and patch updates grouped into one PR per ecosystem,
+#   so a routine month is at most four small PRs.
+# - Majors are ignored everywhere. They are upgraded by hand, one at a time,
+#   when the owner chooses to — the way ESLint 10 was (#175) — because a major
+#   usually needs config or code changes a bot cannot make, and some arrive
+#   before the tools around them support them (TypeScript 7 broke
+#   typescript-eslint and svelte-check on arrival).
+#
+# This is not the vulnerability path. Dependabot security updates (Settings →
+# Code security) open a PR as soon as an advisory affects a dependency, majors
+# included, regardless of this file; .github/workflows/security.yml checks the
+# whole tree weekly.
 updates:
   - package-ecosystem: "gomod"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       go-minor-patch:
         update-types: ["minor", "patch"]
@@ -20,7 +31,10 @@ updates:
   - package-ecosystem: "gomod"
     directory: "/mcp"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       mcp-minor-patch:
         update-types: ["minor", "patch"]
@@ -28,7 +42,16 @@ updates:
   - package-ecosystem: "bun"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      # Pinned exact on purpose (#144): bun-plugin-tailwind compiles the
+      # stylesheet with its own embedded Tailwind (4.1.14 in plugin 0.1.2, the
+      # latest release), and this package exists only so
+      # prettier-plugin-tailwindcss sorts classes by the same version. Bump the
+      # two together by hand once a newer plugin ships.
+      - dependency-name: "tailwindcss"
     groups:
       js-minor-patch:
         update-types: ["minor", "patch"]
@@ -39,7 +62,10 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       actions:
         patterns: ["*"]
