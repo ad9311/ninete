@@ -23,6 +23,13 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      # Untagged: tracked by pseudo-version, and Dependabot mistakes the parent
+      # repo's tags (scs v1.4.1) for this module's, so every run failed with
+      # "module github.com/alexedwards/scs@v1.4.1 found, but does not contain
+      # package .../sqlite3store". Update by hand with
+      # `go get github.com/alexedwards/scs/sqlite3store@latest`; govulncheck
+      # still scans it.
+      - dependency-name: "github.com/alexedwards/scs/sqlite3store"
     groups:
       go-minor-patch:
         update-types: ["minor", "patch"]
