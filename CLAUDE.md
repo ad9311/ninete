@@ -263,12 +263,11 @@ An expense carries an optional `note` (trimmed, at most 255 characters counted a
   build tooling on every deploy), on every PR and weekly. `make audit` runs the same checks locally.
   A `bun audit` finding is usually transitive and clears with `rm bun.lock && bun install`.
 - **Every GitHub Action is pinned to a commit SHA** with its version in a trailing comment
-  (`uses: actions/checkout@<sha> # v5.1.0`). Dependabot (`.github/dependabot.yml`) bumps both
-  together; a new `uses:` line must follow the same form, never a bare tag.
-- **Dependabot raises only grouped minor and patch updates, monthly.** Majors are ignored in
-  `.github/dependabot.yml` and upgraded by hand, one per PR; `tailwindcss` is ignored entirely
-  because it must match the Tailwind embedded in `bun-plugin-tailwind`. A major that never
-  reaches you through Dependabot is expected, not a gap.
+  (`uses: actions/checkout@<sha> # v5.1.0`). Bump the SHA and the comment together; a new
+  `uses:` line must follow the same form, never a bare tag.
+- **Dependencies are updated by hand; there is no Dependabot.** It was removed as noise for a
+  one-owner app: the security workflow above is what flags a vulnerable version. Upgrade majors
+  one per PR, and leave `tailwindcss` pinned to the Tailwind embedded in `bun-plugin-tailwind`.
 - `make test` is the Go suite only. Anything touching `web/app/` also needs `make test-js`,
   which runs the frontend suite in both configured time zones — see `web/app/README.md`.
 - Do not create ad-hoc/dynamic errors inline. Define reusable errors in the nearest `errs.go` file to where they are used.
