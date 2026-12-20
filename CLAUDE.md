@@ -262,7 +262,9 @@ An expense carries an optional `note` (trimmed, at most 255 characters counted a
 - **Dependencies are scanned in CI** by `.github/workflows/security.yml` (govulncheck for both Go
   modules, `bun audit` over the whole tree, dev dependencies included, because the host runs the
   build tooling on every deploy), on every PR and weekly. `make audit` runs the same checks locally.
-  A `bun audit` finding is usually transitive and clears with `rm bun.lock && bun install`.
+  A `bun audit` finding is usually transitive and clears with
+  `rm bun.lock && bun install --minimum-release-age=604800` (seven days; drop the flag only when the
+  fixed version is younger than that).
 - **Every GitHub Action is pinned to a commit SHA** with its version in a trailing comment
   (`uses: actions/checkout@<sha> # v5.1.0`). Bump the SHA and the comment together; a new
   `uses:` line must follow the same form, never a bare tag.

@@ -1,6 +1,6 @@
 ---
 name: update-deps
-description: Update this project's dependencies in one batch - Go modules (root and mcp/), bun packages, pinned GitHub Actions and CI tool versions. Applies minor and patch updates on a branch, runs every check, then asks before committing and opening a PR; majors are only reported, or done one at a time when named. Use when the user types /update-deps, or asks to "update dependencies", "check for updates", "what's outdated", or "upgrade <package>".
+description: Update this project's dependencies in one batch - Go modules (root and mcp/), bun packages, pinned GitHub Actions and CI tool versions. Lists what would change and asks for approval, applies the approved minor and patch updates on a branch, runs every check, then asks again before committing and opening a PR; majors are only reported, or done one at a time when named. Use when the user types /update-deps, or asks to "update dependencies", "check for updates", "what's outdated", or "upgrade <package>".
 ---
 
 # update-deps
@@ -10,9 +10,11 @@ weekly `security` workflow fails.
 
 ## Modes
 
-- `/update-deps` - apply every minor and patch update in one batch; list majors without touching them.
-- `/update-deps check` - steps 1 and 2 only. Report, change nothing.
-- `/update-deps <package>` - upgrade that one package, majors included, alone on its own branch.
+- `/update-deps` - list every minor and patch update, ask for approval, then apply the approved ones in
+  one batch; list majors without touching them.
+- `/update-deps check` - step 2 only, on the current branch, even with uncommitted changes. Report,
+  change nothing, do not ask for approval.
+- `/update-deps <package>` - upgrade that one package, majors included, alone on its own branch. Same approval.
 
 ## Rules
 
@@ -21,8 +23,9 @@ weekly `security` workflow fails.
 - Never downgrade, skip or weaken a check to make an update pass. Leave that package out and say why.
 - **Seven-day wait.** Skip releases younger than 7 days, when a compromised release is most likely
   to still be undetected. Exception: a release that fixes a vulnerability `make audit` reports.
-- Invoking this skill authorizes the branch and the edits. It does not authorize a commit, push,
-  PR, merge, tag or deploy: ask first (step 6).
+- Invoking this skill authorizes the branch and the listing only. Change no dependency until the user
+  approves the list (end of step 2). That approval covers the edits, not a commit, push, PR, merge,
+  tag or deploy: ask for those separately (step 6).
 
 ### Special cases
 
@@ -41,8 +44,8 @@ weekly `security` workflow fails.
 
 ### 1. Prepare
 
-`git status --short` must be empty; if not, stop and ask. Then `git fetch origin --tags`. In
-`check` mode stay on the current branch. Otherwise:
+Skip this step in `check` mode. `git status --short` must be empty; if not, stop and ask. Then
+`git fetch origin --tags` and:
 `git switch -c chore/update-deps --no-track origin/main` (add the date if that branch exists).
 
 ### 2. List what is behind
@@ -54,7 +57,7 @@ Run together; all are read-only:
 go list -m -u -f '{{if and .Update (not .Indirect)}}{{.Path}} {{.Version}} -> {{.Update.Version}} ({{.Update.Time.Format "2006-01-02"}}){{end}}' all | grep .
 # Root only: the untagged module
 go list -m -f '{{.Path}} {{.Version}} ({{.Time.Format "2006-01-02"}})' github.com/alexedwards/scs/sqlite3store@latest
-bun outdated
+bun outdated --minimum-release-age=604800   # * marks a version held back by the wait
 make audit
 # Newest tag of each major, per action
 for r in actions/checkout actions/setup-go oven-sh/setup-bun golangci/golangci-lint-action; do
@@ -73,21 +76,44 @@ For a `0.x` package a minor bump can break: read its changelog, and treat a brea
 `go list -m -u` never shows a new Go major, because majors have a different module path (`/v2`).
 Mention that only if the user asks for Go majors.
 
-If nothing is behind, say so and stop.
+These commands show only the newest version. If it is under 7 days old, take the newest one that is
+older: `go list -m -versions <path>`, then
+`go list -m -f '{{.Version}} {{.Time}}' <path>@<version>` for its date, or the repo's releases list.
 
-### 3. Apply minor and patch updates
+If nothing is behind and `make audit` is clean, say so and stop.
+
+Otherwise show the list: each package with its old and new version and release date, anything held
+back by the seven-day wait, majors available (not part of the batch), and what `make audit` reports.
+In `check` mode, stop here.
+
+**Ask for approval** before step 3: all of it, only some packages, or nothing. Apply only what was
+approved. If the answer is nothing, switch back to the previous branch, delete the new one, and stop.
+
+### 3. Apply the approved updates
+
+If something outside the approved list turns out to need a change, ask again before making it.
 
 - **Go**, root and `mcp/` separately: `go get <path>@<version>` for each listed module, then
   `go mod tidy`. Do not use `go get -u ./...`: it also moves indirect modules nobody chose.
   Afterwards check that the `go` line in both `go.mod` files is unchanged; if a module raised it,
   leave that module out and report it.
-- **bun**: `bun update --minimum-release-age=604800` (no `--latest`), then `bun install`. Check in
+- **bun**: `bun update --minimum-release-age=604800` (no `--latest`), then `bun install`. If only
+  some packages were approved, name them: `bun update <package>... --minimum-release-age=604800`. Check in
   `git diff package.json` that `tailwindcss`, `bun-plugin-tailwind` and
   `prettier-plugin-tailwindcss` are still exact and no major moved.
-- **GitHub Actions**: stay on the current major. Resolve the SHA with
+- **GitHub Actions**: stay on the current major. Check the release date first with
+  `gh api repos/<owner>/<repo>/releases/tags/<tag> --jq .published_at`. Resolve the SHA with
   `gh api repos/<owner>/<repo>/commits/<tag> --jq .sha`, and change the SHA and its `# vX.Y.Z`
   comment in every workflow.
 - **CI tools**: `golangci-lint`, `govulncheck` and `shellcheck` pins, minor and patch only.
+- **Vulnerabilities**: if `make audit` still reports one after the updates above, it is usually in a
+  transitive package, which they do not reach. Say which versions the fix would move and ask before
+  applying it, unless the approved list already included it:
+  - **bun**: `rm bun.lock && bun install --minimum-release-age=604800`, then `make audit`. If the
+    fixed version is under 7 days old, repeat without the flag (the exception in "Rules") and report
+    every other version under 7 days old that came in.
+  - **Go**: `go get <module>@<fixed version>` in the affected module (root or `mcp/`), then
+    `go mod tidy`.
 
 ### 4. Verify
 
