@@ -20,6 +20,7 @@ if a document is added, add it here too, or nobody will find it.
 | `docs/deployment.local.md` | Host specifics: paths, service account, hostname, scheduled jobs, known gaps. Git-ignored here — it is a symlink into the private `ninete-secrets` repo (see below) | Touching the deploy account or the host config. Assume it exists even if you cannot read it |
 | `web/README.md` | How the directories under `web/` work and how code reaches the browser: the shell template's data contract, CSP nonce rule, the Svelte build chain | **Before editing anything under `web/`** |
 | `web/app/README.md` | Working rules for the Svelte sources: what belongs in `lib/`, `components/`, `routes/<resource>/`, where tests go, and what lint and formatting cover | Before adding a file under `web/app/` |
+| `.claude/skills/update-deps/SKILL.md` | The `/update-deps` skill: how to list, apply and verify dependency updates, and which packages have special rules | Updating any dependency, GitHub Action or CI tool version |
 | `TODO.md` | Known bugs and follow-up work deliberately left out of the change that surfaced them | Before reporting a bug as new, and before "fixing" something adjacent |
 | `README.md` | Setup, prerequisites, commands, troubleshooting | Running the project locally for the first time |
 
@@ -261,12 +262,15 @@ An expense carries an optional `note` (trimmed, at most 255 characters counted a
 - **Dependencies are scanned in CI** by `.github/workflows/security.yml` (govulncheck for both Go
   modules, `bun audit` over the whole tree, dev dependencies included, because the host runs the
   build tooling on every deploy), on every PR and weekly. `make audit` runs the same checks locally.
-  A `bun audit` finding is usually transitive and clears with `rm bun.lock && bun install`.
+  A `bun audit` finding is usually transitive and clears with
+  `rm bun.lock && bun install --minimum-release-age=604800` (seven days; drop the flag only when the
+  fixed version is younger than that).
 - **Every GitHub Action is pinned to a commit SHA** with its version in a trailing comment
   (`uses: actions/checkout@<sha> # v5.1.0`). Bump the SHA and the comment together; a new
   `uses:` line must follow the same form, never a bare tag.
 - **Dependencies are updated by hand; there is no Dependabot.** It was removed as noise for a
-  one-owner app: the security workflow above is what flags a vulnerable version. Upgrade majors
+  one-owner app: the security workflow above is what flags a vulnerable version. The
+  `/update-deps` skill (`.claude/skills/update-deps/SKILL.md`) is the routine. Upgrade majors
   one per PR, and leave `tailwindcss` pinned to the Tailwind embedded in `bun-plugin-tailwind`.
 - `make test` is the Go suite only. Anything touching `web/app/` also needs `make test-js`,
   which runs the frontend suite in both configured time zones — see `web/app/README.md`.

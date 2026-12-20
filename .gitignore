@@ -5,8 +5,10 @@
 .env.production
 .env.staging
 
-# Agents
-/.claude/
+# Agents. Project skills are shared; everything else here (settings.local.json)
+# is per-machine.
+/.claude/*
+!/.claude/skills/
 # Claude Code's project-scoped MCP config would hold a plain-text token
 # (docs/mcp.md), and this repository is public.
 /.mcp.json
