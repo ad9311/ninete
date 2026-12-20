@@ -26,7 +26,7 @@ jobs:
   # toolchain that needs upgrading on the host shows up. The version is pinned
   # for the same reason golangci is: a new release can add findings to a PR that
   # changed nothing. `make audit` runs the same version locally; keep the two in
-  # step (Dependabot does not see a version inside a `run:` line).
+  # step.
   govulncheck:
     name: govulncheck
     runs-on: ubuntu-latest
