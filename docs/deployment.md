@@ -223,7 +223,7 @@ and `make lint-fix` both end by calling it. These scripts have no test coverage 
 a failure only surfaces mid-deploy, so the linter is the only check standing between
 an edit and production. It skips with a warning when shellcheck is not installed,
 so an editor without it silently loses that check — CI installs a pinned version
-(`v0.11.0`, matching the pin in `.github/workflows/linters.yml`) and always runs it.
+(`v0.12.0`, matching the pin in `.github/workflows/linters.yml`) and always runs it.
 
 Paths *outside* the checkout (the build output directory, the env file, the
 installed binary) stay literal — they are host facts, not repository facts, and

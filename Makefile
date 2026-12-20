@@ -194,7 +194,7 @@ lint-sh: ## Run shellcheck over the deployment scripts
 # The same checks as .github/workflows/security.yml. The govulncheck version is
 # pinned there too; keep the two in step. `go run` fetches it on first use, so
 # nothing needs installing.
-GOVULNCHECK_VERSION := v1.10.0
+GOVULNCHECK_VERSION := v1.11.0
 
 audit: ## Check Go (both modules) and JS dependencies for known vulnerabilities
 	@echo "Running govulncheck..."
